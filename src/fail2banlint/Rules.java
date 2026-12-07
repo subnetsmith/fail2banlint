@@ -75,7 +75,7 @@ public final class Rules {
         boolean hash = v.matches("(?s).*\\s#.*");
         if (hash) {
             Severity sev = BOOL_KEYS.contains(key) ? Severity.HIGH : Severity.MEDIUM;
-            String effect = BOOL_KEYS.contains(key) ? "so it reads as false" : "so it becomes part of the value";
+            String effect = BOOL_KEYS.contains(key) ? "so '" + key + "' reads as false" : "so it becomes part of the value";
             add(out, s, sev, "hash-comment", "'#' is not a comment after a value in fail2ban, " + effect
                     + "; use ';' or put the comment on its own line");
             v = v.substring(0, v.indexOf('#')).strip(); // check the rest as the user meant it
@@ -100,8 +100,8 @@ public final class Rules {
                     + "jail.conf, and fail2ban stops when one has no log file; enable jails one by one");
         }
         if (key.equals("bantime") && secs != null && secs >= 0 && secs < 300) {
-            add(out, s, Severity.MEDIUM, "bantime-short", "a ban of " + secs + "s is over before most scripts "
-                    + "notice; use 10m or more, or turn on bantime.increment");
+            add(out, s, Severity.MEDIUM, "bantime-short", "a ban of " + secs + "s barely slows a password-guessing "
+                    + "script; use 10m or more, or turn on bantime.increment");
         }
         if (key.equals("ignoreip")) checkIgnoreIp(s, v, out);
     }

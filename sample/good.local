@@ -1,0 +1,11 @@
+# A jail.local with nothing to flag.
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1 192.168.1.0/24  ; home LAN
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+bantime.increment = true
+
+[sshd]
+enabled = true
+port    = 2222

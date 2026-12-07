@@ -1,0 +1,15 @@
+# Example jail.local with common mistakes. All addresses are documentation ranges.
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1 192.168.1.* 198.51.0.0/12
+bantime  = 60
+findtime = 1m
+maxretry = 6
+
+[sshd]
+enabled = true   # turn on ssh protection
+port    = 2222
+
+[nginx-http-auth]
+enabled    = true
+maxretries = 3
+bantime    = 10mins
