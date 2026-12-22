@@ -12,3 +12,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: sh build.sh
+      # Check our claims against the real fail2ban, and that Ubuntu's own config is clean.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fail2ban
+      - run: java -jar fail2banlint.jar
+      - run: JAR=fail2banlint.jar bash test/real-fail2ban.sh
