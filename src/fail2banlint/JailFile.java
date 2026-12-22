@@ -13,8 +13,8 @@ public final class JailFile {
     /** One "key = value" line. Continuation lines are joined onto the value. */
     public record Setting(String file, String section, String key, String value, int line) {}
 
-    /** A line fail2ban would refuse to read. */
-    public record Problem(String file, int line, String rule, String message) {}
+    /** A line that stops fail2ban from reading the file. */
+    public record Problem(String file, int line, String rule, String message, String fix) {}
 
     public final String name;
     public final List<Setting> settings = new ArrayList<>();
@@ -28,62 +28,77 @@ public final class JailFile {
 
     public static JailFile parse(String name, String text) {
         JailFile f = new JailFile(name);
+        if (text.startsWith("\uFEFF")) {
+            f.problems.add(new Problem(name, 1, "syntax", "the file starts with an invisible byte-order mark, "
+                    + "which some Windows editors add; fail2ban will not start with this file",
+                    "save it again as plain UTF-8, without BOM"));
+            text = text.substring(1);
+        }
         String section = null;
-        // Index of the setting that indented lines continue, or -1 if none.
+        // Index of the setting that deeper-indented lines continue, or -1 if none.
         int last = -1;
+        int keyIndent = 0;
         String[] lines = text.split("\r?\n", -1);
         for (int i = 0; i < lines.length; i++) {
             int lineNo = i + 1;
             String raw = lines[i];
-            String trimmed = raw.strip();
             // ConfigParser checks comment prefixes after stripping, so an indented
             // '# note' is a comment too, not part of the value above it.
-            if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith(";")) continue;
+            if (raw.strip().startsWith("#") || raw.strip().startsWith(";")) continue;
+            String line = stripInlineComment(raw).strip();
+            if (line.isEmpty()) continue;
 
-            boolean indented = Character.isWhitespace(raw.charAt(0));
-            if (indented && last >= 0) {
+            // A line continues the value above only when it is indented deeper than that
+            // setting's own line, so a whole section may be indented evenly.
+            int indent = 0;
+            while (Character.isWhitespace(raw.charAt(indent))) indent++;
+            if (last >= 0 && indent > keyIndent) {
                 Setting s = f.settings.get(last);
                 f.settings.set(last, new Setting(s.file(), s.section(), s.key(),
-                        s.value() + "\n" + stripInlineComment(trimmed), s.line()));
+                        s.value() + "\n" + line, s.line()));
                 continue;
             }
+            keyIndent = indent;
+            last = -1;
 
-            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-                section = trimmed.substring(1, trimmed.length() - 1);
-                // ConfigParser is strict by default: a repeated section makes
-                // fail2ban fail to load the whole file.
-                if (f.sections.containsKey(section)) {
+            // Like ConfigParser, take everything up to the last ']' and ignore what follows.
+            int close = line.lastIndexOf(']');
+            if (line.startsWith("[") && close > 1) {
+                section = line.substring(1, close);
+                // A repeated section makes fail2ban refuse the whole file. [DEFAULT] is
+                // the exception: ConfigParser lets it appear again.
+                Integer first = f.sections.putIfAbsent(section, lineNo);
+                if (first != null && !section.equals("DEFAULT")) {
                     f.problems.add(new Problem(name, lineNo, "duplicate",
-                            "section [" + section + "] already started on line " + f.sections.get(section)
-                                    + "; fail2ban refuses to load this file"));
-                } else {
-                    f.sections.put(section, lineNo);
+                            "section [" + section + "] already started on line " + first
+                                    + "; fail2ban will not start with this file",
+                            "move these settings under the [" + section + "] on line " + first));
                 }
-                last = -1;
                 continue;
             }
 
-            int eq = firstDelimiter(trimmed);
-            if (eq <= 0) {
-                f.problems.add(new Problem(name, lineNo, "syntax",
-                        "not a [section] or 'key = value' line; fail2ban refuses to load this file"));
-                last = -1;
-                continue;
-            }
             if (section == null) {
                 f.problems.add(new Problem(name, lineNo, "syntax",
-                        "setting before any [section]; fail2ban refuses to load this file"));
-                last = -1;
+                        "text before any [section]; fail2ban will not start with this file",
+                        "put it under a section, for example [DEFAULT]"));
+                continue;
+            }
+            int eq = firstDelimiter(line);
+            if (eq <= 0) {
+                f.problems.add(new Problem(name, lineNo, "syntax",
+                        "not a [section] or 'key = value' line; fail2ban will not start with this file",
+                        "write it as key = value, or put # in front to turn it into a comment"));
                 continue;
             }
             // ConfigParser lowercases option names, so 'Enabled' and 'enabled' are the same key.
-            String key = trimmed.substring(0, eq).strip().toLowerCase(Locale.ROOT);
-            String value = stripInlineComment(trimmed.substring(eq + 1).strip());
+            String key = line.substring(0, eq).strip().toLowerCase(Locale.ROOT);
+            String value = line.substring(eq + 1).strip();
             for (Setting s : f.settings) {
                 if (s.section().equals(section) && s.key().equals(key)) {
                     f.problems.add(new Problem(name, lineNo, "duplicate",
                             "'" + key + "' is already set in [" + section + "] on line " + s.line()
-                                    + "; fail2ban refuses to load this file"));
+                                    + "; fail2ban will not start with this file",
+                            "delete line " + s.line() + " or line " + lineNo));
                     break;
                 }
             }
@@ -106,12 +121,12 @@ public final class JailFile {
      * fail2ban only allows ';' as an inline comment, and only after whitespace.
      * A '#' later in the line stays part of the value (Rules warns about that).
      */
-    static String stripInlineComment(String value) {
-        for (int i = 1; i < value.length(); i++) {
-            if (value.charAt(i) == ';' && Character.isWhitespace(value.charAt(i - 1))) {
-                return value.substring(0, i).strip();
+    static String stripInlineComment(String line) {
+        for (int i = 1; i < line.length(); i++) {
+            if (line.charAt(i) == ';' && Character.isWhitespace(line.charAt(i - 1))) {
+                return line.substring(0, i);
             }
         }
-        return value;
+        return line;
     }
 }

@@ -3,6 +3,7 @@ package fail2banlint;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Locale;
 
 /** An IPv4 or IPv6 address or CIDR range from an ignoreip line. */
 final class Net {
@@ -62,13 +63,13 @@ final class Net {
                 .xor(BigInteger.ONE.shiftLeft(bits - prefix).subtract(BigInteger.ONE));
     }
 
-    /** Strict dotted quad, like inet_pton: four parts, 0-255, no leading '+' or short forms. */
+    /** Strict dotted quad, like inet_pton: four parts, 0-255, no leading '+' or zeros, no short forms. */
     private static BigInteger parseV4(String s) {
         String[] p = s.split("\\.", -1);
         if (p.length != 4) return null;
         long v = 0;
         for (String part : p) {
-            if (!part.matches("\\d{1,3}")) return null;
+            if (!part.matches("0|[1-9]\\d{0,2}")) return null;
             int n = Integer.parseInt(part);
             if (n > 255) return null;
             v = v * 256 + n;
@@ -110,6 +111,6 @@ final class Net {
 
     String describeSize() {
         if (v6) return "a /" + prefix + " IPv6 range";
-        return String.format("%,d addresses", 1L << (32 - prefix));
+        return String.format(Locale.ROOT, "%,d addresses", 1L << (32 - prefix));
     }
 }
