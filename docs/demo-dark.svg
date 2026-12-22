@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="829" height="513" viewBox="0 0 829 513" role="img" aria-label="user@lab: ~/fail2banlint">
+<defs><clipPath id="win"><rect width="829" height="513" rx="9"/></clipPath></defs>
+<g clip-path="url(#win)">
+<rect width="829" height="513" fill="#300a24"/>
+<rect width="829" height="36" fill="#2c2c2c"/><line x1="0" y1="36.5" x2="829" y2="36.5" stroke="#1e1e1e"/>
+<text x="414.5" y="23" text-anchor="middle" fill="#dedede" font-family="Ubuntu, Cantarell, 'Segoe UI', sans-serif" font-size="13" font-weight="700">user@lab: ~/fail2banlint</text>
+<circle cx="751" cy="18" r="9" fill="#4a4a4a"/><line x1="747" y1="18" x2="755" y2="18" stroke="#dedede" stroke-width="1.4"/><circle cx="779" cy="18" r="9" fill="#4a4a4a"/><rect x="775" y="14" width="8" height="8" fill="none" stroke="#dedede" stroke-width="1.3"/><circle cx="807" cy="18" r="9" fill="#e95420"/><path d="M803.5 14.5 L810.5 21.5 M810.5 14.5 L803.5 21.5" stroke="#ffffff" stroke-width="1.5"/>
+<g font-family="'Ubuntu Mono', 'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, Consolas, monospace" font-size="13">
+<text x="22" y="72" xml:space="preserve"><tspan fill="#8ae234" font-weight="700">user@lab</tspan><tspan fill="#eeeeec">:</tspan><tspan fill="#729fcf" font-weight="700">~/fail2banlint</tspan><tspan fill="#eeeeec">$ java -jar fail2banlint.jar sample/jail.local</tspan></text>
+<text x="22" y="91" xml:space="preserve"><tspan fill="#eeeeec">sample/jail.local</tspan></text>
+<text x="22" y="110" xml:space="preserve"><tspan fill="#eeeeec">    3  </tspan><tspan fill="#fce94f" font-weight="700">MEDIUM</tspan><tspan fill="#eeeeec">  '192.168.1.*' is not an address or CIDR range; fail2ban looks it up as a host name</tspan></text>
+<text x="22" y="129" xml:space="preserve"><tspan fill="#eeeeec">               and it never matches [ignoreip-bad]</tspan></text>
+<text x="22" y="148" xml:space="preserve"><tspan fill="#eeeeec">               fix: write 192.168.1.0/24</tspan></text>
+<text x="22" y="167" xml:space="preserve"><tspan fill="#eeeeec">    3  </tspan><tspan fill="#ef2929" font-weight="700">HIGH</tspan><tspan fill="#eeeeec">    '198.51.0.0/12' covers 1,048,576 addresses; none of them can ever be banned</tspan></text>
+<text x="22" y="186" xml:space="preserve"><tspan fill="#eeeeec">               [ignoreip-wide]</tspan></text>
+<text x="22" y="205" xml:space="preserve"><tspan fill="#eeeeec">               fix: list only the addresses you use, for example 203.0.113.7</tspan></text>
+<text x="22" y="224" xml:space="preserve"><tspan fill="#eeeeec">    4  </tspan><tspan fill="#fce94f" font-weight="700">MEDIUM</tspan><tspan fill="#eeeeec">  a ban of 60s barely slows a password-guessing script [bantime-short]</tspan></text>
+<text x="22" y="243" xml:space="preserve"><tspan fill="#eeeeec">               fix: bantime = 1h, or add bantime.increment = true so repeat bans grow</tspan></text>
+<text x="22" y="262" xml:space="preserve"><tspan fill="#eeeeec">    6  </tspan><tspan fill="#fce94f" font-weight="700">MEDIUM</tspan><tspan fill="#eeeeec">  maxretry 6 in findtime 60s: a slow attacker gets 7200 tries a day and is never banned</tspan></text>
+<text x="22" y="281" xml:space="preserve"><tspan fill="#eeeeec">               [slow-guessing]</tspan></text>
+<text x="22" y="300" xml:space="preserve"><tspan fill="#eeeeec">               fix: findtime = 10m (at most 720 a day)</tspan></text>
+<text x="22" y="319" xml:space="preserve"><tspan fill="#eeeeec">    9  </tspan><tspan fill="#ef2929" font-weight="700">HIGH</tspan><tspan fill="#eeeeec">    '#' does not start a comment after a value, so 'enabled' reads as false</tspan></text>
+<text x="22" y="338" xml:space="preserve"><tspan fill="#eeeeec">               [hash-comment]</tspan></text>
+<text x="22" y="357" xml:space="preserve"><tspan fill="#eeeeec">               fix: enabled = true ; turn on ssh protection</tspan></text>
+<text x="22" y="376" xml:space="preserve"><tspan fill="#eeeeec">   14  </tspan><tspan fill="#fce94f" font-weight="700">MEDIUM</tspan><tspan fill="#eeeeec">  'maxretries' is not a fail2ban option, so it is ignored as written [typo-key]</tspan></text>
+<text x="22" y="395" xml:space="preserve"><tspan fill="#eeeeec">               fix: maxretry = 3</tspan></text>
+<text x="22" y="414" xml:space="preserve"><tspan fill="#eeeeec">   15  </tspan><tspan fill="#ef2929" font-weight="700">HIGH</tspan><tspan fill="#eeeeec">    '10mins' is not a time fail2ban understands; it will not start [bad-value]</tspan></text>
+<text x="22" y="433" xml:space="preserve"><tspan fill="#eeeeec">               fix: use seconds or a unit like 30m, 1h, 1d: bantime = 1h</tspan></text>
+<text x="22" y="452" xml:space="preserve"></text>
+<text x="22" y="471" xml:space="preserve"><tspan fill="#eeeeec">read 1 file(s): sample/jail.local</tspan></text>
+<text x="22" y="490" xml:space="preserve"><tspan fill="#a99aa4">7 finding(s): 3 high, 4 medium, 0 low</tspan></text>
+</g>
+</g>
+<rect x="0.5" y="0.5" width="828" height="512" rx="9" fill="none" stroke="#1a0614"/>
+</svg>
